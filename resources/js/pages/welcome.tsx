@@ -35,6 +35,54 @@ type SampleDay = {
     items: SampleItem[];
 };
 
+type HomePageProps = {
+    today: string;
+    upcomingAssignments: {
+        id: number;
+        title: string;
+        due_date: string;
+        class_session: { id: number; subject: string } | null;
+    }[];
+    upcomingSessions: {
+        id: number;
+        session_date: string;
+        starts_at: string;
+        ends_at: string;
+        subject: { id: number; subject: string } | null;
+    }[];
+};
+
+function dateAfter(value: string, days: number) {
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day + days);
+
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function dateLabel(value: string, today: string) {
+    if (value === today) return 'Today';
+    if (value === dateAfter(today, 1)) return 'Tomorrow';
+
+    const [year, month, day] = value.split('-').map(Number);
+
+    return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    }).format(new Date(year, month - 1, day));
+}
+
+function timeLabel(value: string) {
+    const [hour = '00', minute = '00'] = value.split(':');
+    const date = new Date();
+    date.setHours(Number(hour), Number(minute), 0, 0);
+
+    return new Intl.DateTimeFormat(undefined, {
+        hour: 'numeric',
+        minute: '2-digit',
+    }).format(date);
+}
+
 const features = [
     {
         icon: CalendarDays,
@@ -176,7 +224,8 @@ const kindStyles: Record<
 };
 
 export default function Welcome() {
-    const { auth } = usePage().props;
+    const { auth, today, upcomingAssignments, upcomingSessions } =
+        usePage<HomePageProps>().props;
     const isSignedIn = Boolean(auth.user);
     const getInitials = useInitials();
 
@@ -366,6 +415,169 @@ export default function Welcome() {
                             </div>
                         </div>
                     </section>
+
+                    {isSignedIn && (
+                        <section
+                            className="border-b"
+                            aria-labelledby="coming-up-heading"
+                        >
+                            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                                    <div>
+                                        <p className="text-xs font-medium tracking-wide text-primary uppercase">
+                                            Your planner
+                                        </p>
+                                        <h2
+                                            id="coming-up-heading"
+                                            className="mt-1 text-2xl font-semibold tracking-tight"
+                                        >
+                                            Coming up
+                                        </h2>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Your real assignments and study
+                                            sessions for the next two days.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="mt-6 grid gap-4 md:grid-cols-2">
+                                    <section
+                                        className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5"
+                                        aria-labelledby="coming-up-assignments-heading"
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <h3
+                                                id="coming-up-assignments-heading"
+                                                className="font-semibold"
+                                            >
+                                                Assignments due
+                                            </h3>
+                                            <Link
+                                                href="/assignments"
+                                                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                                            >
+                                                All assignments
+                                                <ArrowRight
+                                                    className="size-3.5"
+                                                    aria-hidden="true"
+                                                />
+                                            </Link>
+                                        </div>
+
+                                        {upcomingAssignments.length === 0 ? (
+                                            <p className="mt-4 rounded-xl bg-muted/50 px-3 py-4 text-sm text-muted-foreground">
+                                                Nothing is due in the next two
+                                                days.
+                                            </p>
+                                        ) : (
+                                            <ul className="mt-4 space-y-2">
+                                                {upcomingAssignments.map(
+                                                    (assignment) => (
+                                                        <li
+                                                            key={assignment.id}
+                                                            className="flex items-start justify-between gap-3 rounded-xl border px-3 py-3"
+                                                        >
+                                                            <div className="min-w-0">
+                                                                <p className="truncate text-sm font-medium">
+                                                                    {
+                                                                        assignment.title
+                                                                    }
+                                                                </p>
+                                                                {assignment.class_session && (
+                                                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                                                        {
+                                                                            assignment
+                                                                                .class_session
+                                                                                .subject
+                                                                        }
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                            <span className="shrink-0 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">
+                                                                {dateLabel(
+                                                                    assignment.due_date,
+                                                                    today,
+                                                                )}
+                                                            </span>
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        )}
+                                    </section>
+
+                                    <section
+                                        className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5"
+                                        aria-labelledby="coming-up-study-heading"
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <h3
+                                                id="coming-up-study-heading"
+                                                className="font-semibold"
+                                            >
+                                                Study sessions
+                                            </h3>
+                                            <Link
+                                                href="/study-plan"
+                                                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                                            >
+                                                Study plan
+                                                <ArrowRight
+                                                    className="size-3.5"
+                                                    aria-hidden="true"
+                                                />
+                                            </Link>
+                                        </div>
+
+                                        {upcomingSessions.length === 0 ? (
+                                            <p className="mt-4 rounded-xl bg-muted/50 px-3 py-4 text-sm text-muted-foreground">
+                                                No study sessions are scheduled
+                                                for the next two days.
+                                            </p>
+                                        ) : (
+                                            <ul className="mt-4 space-y-2">
+                                                {upcomingSessions.map(
+                                                    (session) => (
+                                                        <li
+                                                            key={session.id}
+                                                            className="flex items-start justify-between gap-3 rounded-xl border px-3 py-3"
+                                                        >
+                                                            <div className="min-w-0">
+                                                                <p className="truncate text-sm font-medium">
+                                                                    {session
+                                                                        .subject
+                                                                        ?.subject ??
+                                                                        'Study session'}
+                                                                </p>
+                                                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                                                    {dateLabel(
+                                                                        session.session_date,
+                                                                        today,
+                                                                    )}
+                                                                    {' · '}
+                                                                    {timeLabel(
+                                                                        session.starts_at,
+                                                                    )}
+                                                                    {' – '}
+                                                                    {timeLabel(
+                                                                        session.ends_at,
+                                                                    )}
+                                                                </p>
+                                                            </div>
+                                                            <Clock3
+                                                                className="mt-0.5 size-4 shrink-0 text-primary"
+                                                                aria-hidden="true"
+                                                            />
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        )}
+                                    </section>
+                                </div>
+                            </div>
+                        </section>
+                    )}
 
                     <section
                         className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
