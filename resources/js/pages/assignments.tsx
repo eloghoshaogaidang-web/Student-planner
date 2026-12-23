@@ -1,5 +1,15 @@
-import { Head, useForm } from '@inertiajs/react';
-import { BookOpen, CalendarDays, ClipboardList, Plus } from 'lucide-react';
+import { Head, router, useForm } from '@inertiajs/react';
+import {
+    BookOpen,
+    CalendarDays,
+    Check,
+    ClipboardList,
+    Pencil,
+    Plus,
+    Trash2,
+    X,
+} from 'lucide-react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 
 type ClassOption = {
@@ -15,6 +25,7 @@ type Assignment = {
     title: string;
     due_date: string | null;
     notes: string | null;
+    completed_at: string | null;
     class_session: ClassOption | null;
 };
 
@@ -68,6 +79,9 @@ export default function Assignments({
     assignments,
     classes,
 }: AssignmentsProps) {
+    const [busyId, setBusyId] = useState<number | null>(null);
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const formSectionRef = useRef<HTMLElement>(null);
     const form = useForm({
         title: '',
         class_session_id: '',
@@ -75,11 +89,81 @@ export default function Assignments({
         notes: '',
     });
 
+    const completedCount = assignments.filter(
+        (item) => item.completed_at !== null,
+    ).length;
+    const remainingCount = assignments.length - completedCount;
+
+    function startEditing(item: Assignment) {
+        setEditingId(item.id);
+        form.clearErrors();
+        form.setData({
+            title: item.title,
+            class_session_id:
+                item.class_session_id === null
+                    ? ''
+                    : String(item.class_session_id),
+            due_date: item.due_date ?? '',
+            notes: item.notes ?? '',
+        });
+        formSectionRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+    }
+
+    function cancelEditing() {
+        form.reset();
+        form.clearErrors();
+        setEditingId(null);
+    }
+
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        form.post('/assignments', {
+
+        if (editingId === null) {
+            form.post('/assignments', {
+                preserveScroll: true,
+                onSuccess: () => form.reset(),
+            });
+            return;
+        }
+
+        form.put(`/assignments/${editingId}`, {
             preserveScroll: true,
-            onSuccess: () => form.reset(),
+            onSuccess: () => {
+                form.reset();
+                setEditingId(null);
+            },
+        });
+    }
+
+    function toggleCompleted(item: Assignment) {
+        router.patch(
+            `/assignments/${item.id}`,
+            { completed: item.completed_at === null },
+            {
+                preserveScroll: true,
+                onStart: () => setBusyId(item.id),
+                onFinish: () => setBusyId(null),
+            },
+        );
+    }
+
+    function deleteAssignment(item: Assignment) {
+        if (!window.confirm(`Delete "${item.title}" from your assignments?`)) {
+            return;
+        }
+
+        router.delete(`/assignments/${item.id}`, {
+            preserveScroll: true,
+            onStart: () => setBusyId(item.id),
+            onSuccess: () => {
+                if (editingId === item.id) {
+                    cancelEditing();
+                }
+            },
+            onFinish: () => setBusyId(null),
         });
     }
 
@@ -105,31 +189,47 @@ export default function Assignments({
                             className="size-4 text-primary"
                             aria-hidden="true"
                         />
-                        {assignments.length}{' '}
-                        {assignments.length === 1
-                            ? 'assignment'
-                            : 'assignments'}
+                        {completedCount > 0 ? (
+                            <span>
+                                {remainingCount} left · {completedCount} done
+                            </span>
+                        ) : (
+                            <span>
+                                {assignments.length}{' '}
+                                {assignments.length === 1
+                                    ? 'assignment'
+                                    : 'assignments'}
+                            </span>
+                        )}
                     </div>
                 </header>
 
                 <section
-                    className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
-                    aria-labelledby="add-assignment-heading"
+                    ref={formSectionRef}
+                    className="scroll-mt-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+                    aria-labelledby="assignment-form-heading"
                 >
                     <div className="mb-5 flex items-center gap-3">
                         <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                            <Plus className="size-5" aria-hidden="true" />
+                            {editingId === null ? (
+                                <Plus className="size-5" aria-hidden="true" />
+                            ) : (
+                                <Pencil className="size-5" aria-hidden="true" />
+                            )}
                         </div>
                         <div>
                             <h2
-                                id="add-assignment-heading"
+                                id="assignment-form-heading"
                                 className="font-semibold"
                             >
-                                Add an assignment
+                                {editingId === null
+                                    ? 'Add an assignment'
+                                    : 'Edit assignment'}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                Enter a title and optionally link a class, due
-                                date, or notes.
+                                {editingId === null
+                                    ? 'Enter a title and optionally link a class, due date, or notes.'
+                                    : 'Update the details below, then save your changes.'}
                             </p>
                         </div>
                     </div>
@@ -243,16 +343,44 @@ export default function Assignments({
                             ) : (
                                 <span />
                             )}
-                            <button
-                                type="submit"
-                                disabled={form.processing}
-                                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                            >
-                                <Plus className="size-4" aria-hidden="true" />
-                                {form.processing
-                                    ? 'Saving…'
-                                    : 'Save assignment'}
-                            </button>
+                            <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+                                {editingId !== null && (
+                                    <button
+                                        type="button"
+                                        onClick={cancelEditing}
+                                        disabled={form.processing}
+                                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                                    >
+                                        <X
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        Cancel
+                                    </button>
+                                )}
+                                <button
+                                    type="submit"
+                                    disabled={form.processing}
+                                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                                >
+                                    {editingId === null ? (
+                                        <Plus
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                    ) : (
+                                        <Pencil
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    {form.processing
+                                        ? 'Saving…'
+                                        : editingId === null
+                                          ? 'Save assignment'
+                                          : 'Save changes'}
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </section>
@@ -266,8 +394,8 @@ export default function Assignments({
                             Your assignments
                         </h2>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Sorted by due date, with undated assignments listed
-                            after.
+                            Upcoming assignments are shown first, ordered by due
+                            date, with completed items below.
                         </p>
                     </div>
 
@@ -286,46 +414,160 @@ export default function Assignments({
                         </div>
                     ) : (
                         <ul className="space-y-3">
-                            {assignments.map((item) => (
-                                <li
-                                    key={item.id}
-                                    className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5"
-                                >
-                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                                        <h3 className="font-semibold">
-                                            {item.title}
-                                        </h3>
-                                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                                            {item.class_session && (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/[0.04] px-2.5 py-1 text-foreground">
-                                                    <BookOpen
-                                                        className="size-3.5 text-primary"
-                                                        aria-hidden="true"
-                                                    />
-                                                    {classLabel(
-                                                        item.class_session,
+                            {assignments.map((item) => {
+                                const isCompleted = item.completed_at !== null;
+                                const isBusy = busyId === item.id;
+                                const isEditing = editingId === item.id;
+
+                                return (
+                                    <li
+                                        key={item.id}
+                                        className={[
+                                            'rounded-2xl border p-4 shadow-sm sm:p-5',
+                                            isCompleted
+                                                ? 'border-border/70 bg-muted/40'
+                                                : 'bg-card',
+                                            isEditing
+                                                ? 'border-primary/40 ring-2 ring-primary/20'
+                                                : '',
+                                        ].join(' ')}
+                                    >
+                                        <div className="flex items-start gap-2 sm:gap-3">
+                                            <button
+                                                type="button"
+                                                disabled={isBusy}
+                                                aria-pressed={isCompleted}
+                                                aria-label={
+                                                    isCompleted
+                                                        ? `Mark ${item.title} as incomplete`
+                                                        : `Mark ${item.title} as complete`
+                                                }
+                                                title={
+                                                    isCompleted
+                                                        ? 'Mark incomplete'
+                                                        : 'Mark complete'
+                                                }
+                                                onClick={() =>
+                                                    toggleCompleted(item)
+                                                }
+                                                className="-mt-1 -ml-1 flex size-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                            >
+                                                <span
+                                                    className={
+                                                        isCompleted
+                                                            ? 'flex size-5 items-center justify-center rounded-full border border-primary bg-primary text-primary-foreground'
+                                                            : 'flex size-5 items-center justify-center rounded-full border-2 border-muted-foreground/40 bg-background'
+                                                    }
+                                                >
+                                                    {isCompleted && (
+                                                        <Check
+                                                            className="size-3.5"
+                                                            aria-hidden="true"
+                                                        />
                                                     )}
                                                 </span>
-                                            )}
-                                            {item.due_date && (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1">
-                                                    <CalendarDays
-                                                        className="size-3.5 text-primary"
+                                            </button>
+
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                                    <h3
+                                                        className={
+                                                            isCompleted
+                                                                ? 'font-semibold break-words text-muted-foreground line-through'
+                                                                : 'font-semibold break-words'
+                                                        }
+                                                    >
+                                                        {item.title}
+                                                    </h3>
+                                                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                                                        {isCompleted && (
+                                                            <span className="inline-flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 font-medium text-muted-foreground">
+                                                                <Check
+                                                                    className="size-3.5 text-primary"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                Completed
+                                                            </span>
+                                                        )}
+                                                        {item.class_session && (
+                                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/[0.04] px-2.5 py-1 text-foreground">
+                                                                <BookOpen
+                                                                    className="size-3.5 text-primary"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                {classLabel(
+                                                                    item.class_session,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                        {item.due_date && (
+                                                            <span className="inline-flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1">
+                                                                <CalendarDays
+                                                                    className="size-3.5 text-primary"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                Due{' '}
+                                                                {dateLabel(
+                                                                    item.due_date,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                {item.notes && (
+                                                    <p
+                                                        className={
+                                                            isCompleted
+                                                                ? 'mt-3 text-sm break-words whitespace-pre-line text-muted-foreground/80'
+                                                                : 'mt-3 text-sm break-words whitespace-pre-line text-muted-foreground'
+                                                        }
+                                                    >
+                                                        {item.notes}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="-mt-1 -mr-1 flex shrink-0 items-center gap-0.5">
+                                                <button
+                                                    type="button"
+                                                    disabled={isBusy}
+                                                    aria-label={`Edit ${item.title}`}
+                                                    aria-pressed={isEditing}
+                                                    title="Edit assignment"
+                                                    onClick={() =>
+                                                        startEditing(item)
+                                                    }
+                                                    className={
+                                                        isEditing
+                                                            ? 'flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary transition focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
+                                                            : 'flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
+                                                    }
+                                                >
+                                                    <Pencil
+                                                        className="size-4"
                                                         aria-hidden="true"
                                                     />
-                                                    Due{' '}
-                                                    {dateLabel(item.due_date)}
-                                                </span>
-                                            )}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={isBusy}
+                                                    aria-label={`Delete ${item.title}`}
+                                                    title="Delete assignment"
+                                                    onClick={() =>
+                                                        deleteAssignment(item)
+                                                    }
+                                                    className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-destructive/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                                >
+                                                    <Trash2
+                                                        className="size-4"
+                                                        aria-hidden="true"
+                                                    />
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
-                                    {item.notes && (
-                                        <p className="mt-3 text-sm whitespace-pre-line text-muted-foreground">
-                                            {item.notes}
-                                        </p>
-                                    )}
-                                </li>
-                            ))}
+                                    </li>
+                                );
+                            })}
                         </ul>
                     )}
                 </section>

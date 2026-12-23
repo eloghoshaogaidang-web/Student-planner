@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['class_session_id', 'title', 'due_date', 'notes'])]
+#[Fillable(['class_session_id', 'title', 'due_date', 'notes', 'completed_at'])]
 class Assignment extends Model
 {
     /** @return BelongsTo<User, $this> */
@@ -28,6 +28,7 @@ class Assignment extends Model
     {
         return [
             'due_date' => 'date:Y-m-d',
+            'completed_at' => 'datetime',
         ];
     }
 }

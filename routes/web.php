@@ -14,6 +14,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('classes/{classSession}', [ClassSessionController::class, 'destroy'])->name('classes.destroy');
     Route::get('assignments', [AssignmentController::class, 'index'])->name('assignments.index');
     Route::post('assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+    Route::patch('assignments/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+    Route::put('assignments/{assignment}', [AssignmentController::class, 'updateDetails'])->name('assignments.update-details');
+    Route::delete('assignments/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
 });
 
 require __DIR__.'/settings.php';
