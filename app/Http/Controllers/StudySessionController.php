@@ -31,6 +31,7 @@ class StudySessionController extends Controller
             ],
             'starts_at' => ['required', 'date_format:H:i'],
             'ends_at' => ['required', 'date_format:H:i', 'after:starts_at'],
+            'reminder_at' => ['nullable', 'date_format:Y-m-d\\TH:i'],
         ]);
 
         $date = CarbonImmutable::parse($data['session_date']);
@@ -38,6 +39,13 @@ class StudySessionController extends Controller
         if ($date->greaterThan($studySession->studyPlan->exam_date)) {
             throw ValidationException::withMessages([
                 'session_date' => 'Choose a date on or before your exam date.',
+            ]);
+        }
+
+        if (($data['reminder_at'] ?? null) !== null
+            && CarbonImmutable::parse($data['reminder_at'])->greaterThanOrEqualTo(CarbonImmutable::parse($data['session_date'].' '.$data['starts_at']))) {
+            throw ValidationException::withMessages([
+                'reminder_at' => 'Choose a reminder time before the study session starts.',
             ]);
         }
 

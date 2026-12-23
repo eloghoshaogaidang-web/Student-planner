@@ -43,6 +43,12 @@ type HomePageProps = {
         due_date: string;
         class_session: { id: number; subject: string } | null;
     }[];
+    dueReminders: {
+        id: string;
+        title: string;
+        item_type: 'Assignment' | 'Study session';
+        reminder_at: string;
+    }[];
     upcomingAssignments: {
         id: number;
         title: string;
@@ -234,6 +240,7 @@ export default function Welcome() {
         auth,
         today,
         overdueAssignments,
+        dueReminders,
         upcomingAssignments,
         upcomingSessions,
     } = usePage<HomePageProps>().props;
@@ -459,6 +466,62 @@ export default function Welcome() {
                                         </p>
                                     </div>
                                 </div>
+
+                                {dueReminders.length > 0 && (
+                                    <section
+                                        className="mt-5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-4 sm:p-5"
+                                        aria-labelledby="reminders-heading"
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <div>
+                                                <h3
+                                                    id="reminders-heading"
+                                                    className="font-semibold"
+                                                >
+                                                    Reminders for you
+                                                </h3>
+                                                <p className="mt-1 text-sm text-muted-foreground">
+                                                    These reminders are due and
+                                                    stay here until the work is
+                                                    done or the session passes.
+                                                </p>
+                                            </div>
+                                            <Link
+                                                href="/assignments"
+                                                className="shrink-0 text-sm font-medium text-primary hover:underline"
+                                            >
+                                                View assignments
+                                            </Link>
+                                        </div>
+                                        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                                            {dueReminders.map((reminder) => (
+                                                <li
+                                                    key={reminder.id}
+                                                    className="rounded-xl border bg-background/80 px-3 py-2.5"
+                                                >
+                                                    <p className="text-sm font-medium">
+                                                        {reminder.title}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                                        {reminder.item_type} ·{' '}
+                                                        Reminder time:{' '}
+                                                        {new Date(
+                                                            reminder.reminder_at,
+                                                        ).toLocaleString(
+                                                            undefined,
+                                                            {
+                                                                dateStyle:
+                                                                    'medium',
+                                                                timeStyle:
+                                                                    'short',
+                                                            },
+                                                        )}
+                                                    </p>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                )}
 
                                 <div className="mt-6 grid gap-4 md:grid-cols-2">
                                     <section

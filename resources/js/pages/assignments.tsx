@@ -24,6 +24,7 @@ type Assignment = {
     class_session_id: number | null;
     title: string;
     due_date: string | null;
+    reminder_at: string | null;
     notes: string | null;
     completed_at: string | null;
     class_session: ClassOption | null;
@@ -86,6 +87,7 @@ export default function Assignments({
         title: '',
         class_session_id: '',
         due_date: '',
+        reminder_at: '',
         notes: '',
     });
 
@@ -104,6 +106,7 @@ export default function Assignments({
                     ? ''
                     : String(item.class_session_id),
             due_date: item.due_date ?? '',
+            reminder_at: item.reminder_at ?? '',
             notes: item.notes ?? '',
         });
         formSectionRef.current?.scrollIntoView({
@@ -253,6 +256,35 @@ export default function Assignments({
                             {form.errors.title && (
                                 <span className="text-xs text-destructive">
                                     {form.errors.title}
+                                </span>
+                            )}
+                        </label>
+
+                        <label className="flex flex-col gap-1.5 text-sm sm:col-span-2 lg:col-span-2">
+                            <span className="font-medium">
+                                Remind me{' '}
+                                <span className="font-normal text-muted-foreground">
+                                    (optional)
+                                </span>
+                            </span>
+                            <input
+                                type="datetime-local"
+                                value={form.data.reminder_at}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'reminder_at',
+                                        event.target.value,
+                                    )
+                                }
+                                className="h-10 rounded-lg border bg-background px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                            />
+                            <span className="text-xs text-muted-foreground">
+                                Shown in your planner when it is time. It will
+                                not send a phone notification.
+                            </span>
+                            {form.errors.reminder_at && (
+                                <span className="text-xs text-destructive">
+                                    {form.errors.reminder_at}
                                 </span>
                             )}
                         </label>
@@ -509,6 +541,26 @@ export default function Assignments({
                                                                 Due{' '}
                                                                 {dateLabel(
                                                                     item.due_date,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                        {item.reminder_at && (
+                                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/[0.04] px-2.5 py-1 text-foreground">
+                                                                <CalendarDays
+                                                                    className="size-3.5 text-primary"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                Remind{' '}
+                                                                {new Date(
+                                                                    item.reminder_at,
+                                                                ).toLocaleString(
+                                                                    undefined,
+                                                                    {
+                                                                        dateStyle:
+                                                                            'medium',
+                                                                        timeStyle:
+                                                                            'short',
+                                                                    },
                                                                 )}
                                                             </span>
                                                         )}

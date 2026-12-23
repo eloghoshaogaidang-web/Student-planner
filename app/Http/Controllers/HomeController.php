@@ -38,6 +38,42 @@ class HomeController extends Controller
             ->limit(5)
             ->get(['id', 'class_session_id', 'title', 'due_date']);
 
+        $assignmentReminders = $user?->assignments()
+            ->whereNull('completed_at')
+            ->whereNotNull('reminder_at')
+            ->where('reminder_at', '<=', now())
+            ->with('classSession:id,subject')
+            ->orderBy('reminder_at')
+            ->limit(5)
+            ->get(['id', 'title', 'reminder_at'])
+            ->map(fn ($item) => [
+                'id' => 'assignment-'.$item->id,
+                'title' => $item->title,
+                'item_type' => 'Assignment',
+                'reminder_at' => $item->reminder_at,
+            ]);
+
+        $sessionReminders = $user?->studySessions()
+            ->whereDate('session_date', '>=', $today->toDateString())
+            ->whereNotNull('reminder_at')
+            ->where('reminder_at', '<=', now())
+            ->with('subject:id,subject')
+            ->orderBy('reminder_at')
+            ->limit(5)
+            ->get(['id', 'study_plan_subject_id', 'reminder_at'])
+            ->map(fn ($item) => [
+                'id' => 'session-'.$item->id,
+                'title' => $item->subject?->subject ?? 'Study session',
+                'item_type' => 'Study session',
+                'reminder_at' => $item->reminder_at,
+            ]);
+
+        $dueReminders = collect($assignmentReminders)
+            ->concat($sessionReminders ?? [])
+            ->sortBy('reminder_at')
+            ->take(8)
+            ->values();
+
         $sessions = $user?->studySessions()
             ->whereBetween('session_date', [$today->toDateString(), $throughDate->toDateString()])
             ->with('subject:id,subject')
@@ -50,6 +86,7 @@ class HomeController extends Controller
             'today' => $today->toDateString(),
             'upcomingAssignments' => $assignments ?? [],
             'overdueAssignments' => $overdueAssignments ?? [],
+            'dueReminders' => $dueReminders ?? [],
             'upcomingSessions' => $sessions ?? [],
         ]);
     }

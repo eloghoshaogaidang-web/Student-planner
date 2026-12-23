@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $ends_at
  * @property string $reason
  */
-#[Fillable(['study_plan_subject_id', 'session_date', 'starts_at', 'ends_at', 'reason'])]
+#[Fillable(['study_plan_subject_id', 'session_date', 'starts_at', 'ends_at', 'reminder_at', 'reason'])]
 class StudySession extends Model
 {
     /** @return BelongsTo<User, $this> */
@@ -43,6 +43,7 @@ class StudySession extends Model
     {
         return [
             'session_date' => 'date:Y-m-d',
+            'reminder_at' => 'datetime:Y-m-d\\TH:i',
         ];
     }
 }

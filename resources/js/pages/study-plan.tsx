@@ -33,6 +33,7 @@ type StudySession = {
     session_date: string;
     starts_at: string;
     ends_at: string;
+    reminder_at: string | null;
     reason: string;
     subject: { id: number; subject: string } | null;
 };
@@ -176,6 +177,7 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
         session_date: '',
         starts_at: '',
         ends_at: '',
+        reminder_at: '',
     });
 
     function addSubject(name: string) {
@@ -273,6 +275,7 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
             session_date: session.session_date,
             starts_at: timeInputValue(session.starts_at),
             ends_at: timeInputValue(session.ends_at),
+            reminder_at: session.reminder_at ?? '',
         });
         setEditingSessionId(session.id);
     }
@@ -926,10 +929,21 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                                         <p className="mt-2 text-sm text-muted-foreground">
                                             {session.reason}
                                         </p>
+                                        {session.reminder_at && (
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Reminder:{' '}
+                                                {new Date(
+                                                    session.reminder_at,
+                                                ).toLocaleString(undefined, {
+                                                    dateStyle: 'medium',
+                                                    timeStyle: 'short',
+                                                })}
+                                            </p>
+                                        )}
                                         {editingSessionId === session.id && (
                                             <form
                                                 onSubmit={saveSessionEdit}
-                                                className="mt-4 grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-3"
+                                                className="mt-4 grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-4"
                                             >
                                                 <label className="text-sm font-medium">
                                                     Date
@@ -955,6 +969,37 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                                                         message={
                                                             sessionForm.errors
                                                                 .session_date
+                                                        }
+                                                    />
+                                                </label>
+                                                <label className="text-sm font-medium sm:col-span-2">
+                                                    Remind me
+                                                    <input
+                                                        type="datetime-local"
+                                                        value={
+                                                            sessionForm.data
+                                                                .reminder_at
+                                                        }
+                                                        onChange={(event) =>
+                                                            sessionForm.setData(
+                                                                'reminder_at',
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        className={
+                                                            fieldClassName
+                                                        }
+                                                    />
+                                                    <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                                                        Optional. Shown in your
+                                                        planner, not sent as a
+                                                        phone alert.
+                                                    </span>
+                                                    <ErrorMessage
+                                                        message={
+                                                            sessionForm.errors
+                                                                .reminder_at
                                                         }
                                                     />
                                                 </label>
@@ -1012,7 +1057,7 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                                                         }
                                                     />
                                                 </label>
-                                                <div className="flex gap-2 sm:col-span-3">
+                                                <div className="flex gap-2 sm:col-span-4">
                                                     <button
                                                         type="submit"
                                                         disabled={

@@ -29,7 +29,7 @@ class StudyPlanController extends Controller
                     ->whereBetween('session_date', [$today, $lastDay])
                     ->orderBy('session_date')
                     ->orderBy('starts_at')
-                    ->select(['id', 'study_plan_id', 'study_plan_subject_id', 'session_date', 'starts_at', 'ends_at', 'reason']),
+                    ->select(['id', 'study_plan_id', 'study_plan_subject_id', 'session_date', 'starts_at', 'ends_at', 'reminder_at', 'reason']),
                 'sessions.subject:id,subject',
             ])
             ->first();

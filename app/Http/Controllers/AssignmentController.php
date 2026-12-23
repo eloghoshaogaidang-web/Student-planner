@@ -23,7 +23,7 @@ class AssignmentController extends Controller
             ->orderByRaw('due_date is null')
             ->orderBy('due_date')
             ->orderByDesc('id')
-            ->get(['id', 'class_session_id', 'title', 'due_date', 'notes', 'completed_at']);
+            ->get(['id', 'class_session_id', 'title', 'due_date', 'reminder_at', 'notes', 'completed_at']);
 
         $classes = $user->classSessions()
             ->orderBy('day_of_week')
@@ -107,6 +107,7 @@ class AssignmentController extends Controller
                 Rule::exists('class_sessions', 'id')->where('user_id', $user->id),
             ],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
+            'reminder_at' => ['nullable', 'date_format:Y-m-d\\TH:i'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
     }
