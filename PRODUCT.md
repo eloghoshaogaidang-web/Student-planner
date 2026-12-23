@@ -8,10 +8,10 @@ This is a working product direction to validate with students and parents, not a
 
 ## Home screens
 
-- **Public home (`/`):** explain the product clearly and invite a student to start or sign in. The current page is the uncustomized starter welcome page.
-- **Student home (`/dashboard`):** a signed-in overview of today's classes, upcoming work, and the next study session. The current page is the timetable and can evolve into this summary after the study-plan feature exists.
-- **Timetable:** the student's fixed school lessons, currently shown on the dashboard.
-- **Study plan:** a separate page for setting a goal, reviewing suggested study sessions, and adjusting the week.
+- **Public home (`/`):** explains the app and invites visitors to sign in or create an account. Signed-in users also see their overdue assignments, deadlines in the next two days, and nearby study sessions.
+- **Dashboard (`/dashboard`):** the signed-in student's fixed weekly class timetable, with add, edit, and remove actions.
+- **Assignments (`/assignments`):** coursework list and form, with due dates, optional class links, notes, editing, completion, and deletion.
+- **Study plan (`/study-plan`):** exam goal, subjects, available study times, suggested weekly sessions, and controls to move, shorten, or remove sessions.
 
 See `docs/homepage-wireframe.md` for a first layout and draft copy.
 
@@ -23,13 +23,13 @@ See `docs/homepage-wireframe.md` for a first layout and draft copy.
 
 ## Proposed planning flow
 
-1. The student chooses a goal, such as preparing for WAEC, NECO, or JAMB, and enters an exam date. They may set a target result, such as a JAMB score goal of 250, and enter a recent mock score as a starting point.
+1. The student chooses a goal, such as preparing for WAEC, NECO, or JAMB, and enters an exam date. They may set a target result, such as a JAMB score goal of 250.
 2. The app uses the student's classes, assignments, subjects, chosen available study times, and time until the exam.
 3. The student identifies subjects or topics that feel difficult, or gives each a simple confidence rating. The app does not guess that a subject is difficult without the student's input.
 4. The app suggests a balanced week of study sessions, giving more attention to areas the student marked as difficult and work with closer deadlines. It leaves room for rest and catch-up.
-5. The student reviews the suggestions and can accept, move, shorten, or remove sessions. Reminders can be added after the plan is useful.
+5. The student reviews the suggestions and can move, shorten, or remove sessions. Assignment reminders are a planned next improvement.
 
-A target score guides the plan; it is not a promise of a result. A recent practice score, exam date, available time, and subjects needing work help the app suggest a more grounded plan.
+A target score guides the student; it is not a promise of a result. The current first version uses exam date, available time, saved classes, linked assignment deadlines, and the student's subject confidence to make straightforward suggestions. Recent mock-score input is not implemented yet.
 
 ## Product principles
 

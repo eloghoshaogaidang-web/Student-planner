@@ -5,6 +5,7 @@ use App\Http\Controllers\ClassSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StudyPlanController;
+use App\Http\Controllers\StudySessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -14,6 +15,8 @@ Route::middleware('auth')->group(function () {
     Route::get('study-plan', [StudyPlanController::class, 'edit'])->name('study-plan.edit');
     Route::put('study-plan', [StudyPlanController::class, 'save'])->name('study-plan.save');
     Route::post('study-plan/generate', [StudyPlanController::class, 'generate'])->name('study-plan.generate');
+    Route::patch('study-sessions/{studySession}', [StudySessionController::class, 'update'])->name('study-sessions.update');
+    Route::delete('study-sessions/{studySession}', [StudySessionController::class, 'destroy'])->name('study-sessions.destroy');
     Route::post('classes', [ClassSessionController::class, 'store'])->name('classes.store');
     Route::put('classes/{classSession}', [ClassSessionController::class, 'update'])->name('classes.update');
     Route::delete('classes/{classSession}', [ClassSessionController::class, 'destroy'])->name('classes.destroy');

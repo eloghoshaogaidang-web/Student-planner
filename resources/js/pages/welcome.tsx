@@ -37,6 +37,12 @@ type SampleDay = {
 
 type HomePageProps = {
     today: string;
+    overdueAssignments: {
+        id: number;
+        title: string;
+        due_date: string;
+        class_session: { id: number; subject: string } | null;
+    }[];
     upcomingAssignments: {
         id: number;
         title: string;
@@ -101,9 +107,9 @@ const features = [
     {
         icon: Sparkles,
         title: 'Exam study plan',
-        status: 'Planned',
+        status: 'Available now',
         description:
-            'Set an exam goal (like WAEC, NECO, or JAMB), mark subjects that need extra practice, and adjust suggested sessions around your week.',
+            'Set an exam goal (like WAEC, NECO, or JAMB), choose subjects and free time, then get a suggested study week you can adjust.',
     },
 ];
 
@@ -195,10 +201,10 @@ const steps = [
     },
     {
         number: '3',
-        status: 'Planned',
+        status: 'Available now',
         title: 'Plan around your goals',
         description:
-            'When the study-plan feature launches, choose an exam date and target goal, pick topics that feel harder, and adjust suggested sessions to fit your life.',
+            'Choose an exam date, pick subjects that need more practice, and adjust suggested sessions to fit your week.',
     },
 ];
 
@@ -224,8 +230,23 @@ const kindStyles: Record<
 };
 
 export default function Welcome() {
-    const { auth, today, upcomingAssignments, upcomingSessions } =
-        usePage<HomePageProps>().props;
+    const {
+        auth,
+        today,
+        overdueAssignments,
+        upcomingAssignments,
+        upcomingSessions,
+    } = usePage<HomePageProps>().props;
+    const assignmentItems = [
+        ...overdueAssignments.map((assignment) => ({
+            ...assignment,
+            isOverdue: true,
+        })),
+        ...upcomingAssignments.map((assignment) => ({
+            ...assignment,
+            isOverdue: false,
+        })),
+    ];
     const isSignedIn = Boolean(auth.user);
     const getInitials = useInitials();
 
@@ -331,10 +352,9 @@ export default function Welcome() {
                                     school week.
                                 </h1>
                                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                                    Keep your fixed school classes and upcoming
-                                    assignments in one simple place today. A
-                                    flexible exam-study planner—for goals like
-                                    WAEC, NECO, and JAMB—is planned next.
+                                    Keep your fixed school classes, upcoming
+                                    assignments, and exam-study plan in one
+                                    simple place.
                                 </p>
 
                                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -383,11 +403,11 @@ export default function Welcome() {
                                                 className="size-3"
                                                 aria-hidden="true"
                                             />
-                                            Planned feature
+                                            Example only
                                         </span>
                                     </div>
                                     <h2 className="mt-4 text-lg font-semibold">
-                                        Your next study session
+                                        Example study session
                                     </h2>
                                     <div className="mt-3 rounded-xl border border-dashed border-primary/30 bg-primary/[0.03] p-4">
                                         <p className="font-medium">
@@ -406,10 +426,10 @@ export default function Welcome() {
                                         needing more practice.
                                     </p>
                                     <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
-                                        This sample is illustrative only. The
-                                        study-plan generator is not built yet,
-                                        and target scores never guarantee exam
-                                        results.
+                                        This is an illustrative example. Your
+                                        suggestions use your own setup, and a
+                                        target score never guarantees an exam
+                                        result.
                                     </p>
                                 </div>
                             </div>
@@ -434,7 +454,7 @@ export default function Welcome() {
                                             Coming up
                                         </h2>
                                         <p className="mt-1 text-sm text-muted-foreground">
-                                            Your real assignments and study
+                                            Overdue work, deadlines, and study
                                             sessions for the next two days.
                                         </p>
                                     </div>
@@ -450,7 +470,7 @@ export default function Welcome() {
                                                 id="coming-up-assignments-heading"
                                                 className="font-semibold"
                                             >
-                                                Assignments due
+                                                Assignments
                                             </h3>
                                             <Link
                                                 href="/assignments"
@@ -464,17 +484,17 @@ export default function Welcome() {
                                             </Link>
                                         </div>
 
-                                        {upcomingAssignments.length === 0 ? (
+                                        {assignmentItems.length === 0 ? (
                                             <p className="mt-4 rounded-xl bg-muted/50 px-3 py-4 text-sm text-muted-foreground">
-                                                Nothing is due in the next two
-                                                days.
+                                                Nothing is overdue or due in the
+                                                next two days.
                                             </p>
                                         ) : (
                                             <ul className="mt-4 space-y-2">
-                                                {upcomingAssignments.map(
+                                                {assignmentItems.map(
                                                     (assignment) => (
                                                         <li
-                                                            key={assignment.id}
+                                                            key={`${assignment.isOverdue ? 'overdue' : 'upcoming'}-${assignment.id}`}
                                                             className="flex items-start justify-between gap-3 rounded-xl border px-3 py-3"
                                                         >
                                                             <div className="min-w-0">
@@ -493,11 +513,19 @@ export default function Welcome() {
                                                                     </p>
                                                                 )}
                                                             </div>
-                                                            <span className="shrink-0 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">
-                                                                {dateLabel(
-                                                                    assignment.due_date,
-                                                                    today,
-                                                                )}
+                                                            <span
+                                                                className={
+                                                                    assignment.isOverdue
+                                                                        ? 'shrink-0 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive'
+                                                                        : 'shrink-0 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-300'
+                                                                }
+                                                            >
+                                                                {assignment.isOverdue
+                                                                    ? `Overdue · ${dateLabel(assignment.due_date, today)}`
+                                                                    : dateLabel(
+                                                                          assignment.due_date,
+                                                                          today,
+                                                                      )}
                                                             </span>
                                                         </li>
                                                     ),
@@ -660,7 +688,7 @@ export default function Welcome() {
                                     </p>
                                 </div>
                                 <span className="inline-flex w-fit shrink-0 items-center rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-                                    Illustrative only — not generated yet
+                                    Illustrative example
                                 </span>
                             </div>
 
@@ -708,10 +736,9 @@ export default function Welcome() {
                             </div>
 
                             <p className="mt-5 text-xs text-muted-foreground">
-                                Classes and assignments work in the app today.
-                                Automatic study-session suggestions are planned
-                                for a future step and will stay adjustable by
-                                the student.
+                                Classes, assignments, and study-plan suggestions
+                                are available now. Students can adjust or remove
+                                suggested sessions.
                             </p>
                         </div>
                     </section>
@@ -729,8 +756,8 @@ export default function Welcome() {
                                 How it works
                             </h2>
                             <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                                Start with your real week today and build up to
-                                a study plan when that feature arrives.
+                                Start with your real week, track assignments,
+                                and build a study week around an exam goal.
                             </p>
                         </div>
 
@@ -814,8 +841,7 @@ export default function Welcome() {
                         <p>
                             <span className="font-medium text-foreground">
                                 Study Planner
-                            </span>{' '}
-                            — temporary name while we validate the product.
+                            </span>
                         </p>
                         <div className="flex items-center gap-4">
                             <a

@@ -1,6 +1,6 @@
 # Homepage and study-plan wireframe
 
-Draft for discussion. This is product copy and layout only; it does not change the app.
+Current homepage direction and layout notes. The React page in `resources/js/pages/welcome.tsx` is the source of truth for the live UI.
 
 ## Public home — `/`
 
@@ -42,39 +42,15 @@ The sample is illustrative. It does not promise a particular exam score.
 
 Button: **Create my account**
 
-## Signed-in home — `/dashboard`
+## Signed-in homepage — `/`
 
-### Greeting
+The public page keeps the same product explanation. Signed-in users also get a compact **Coming up** section with overdue assignments, deadlines due today or within two days, and nearby study sessions. Each section links to its full page.
 
-**Good afternoon, [First name].**
+Guests do not receive another user's planner information.
 
-Here is what is coming up today.
+## Dashboard — `/dashboard`
 
-### Main study-plan card
-
-If the student has not made a plan:
-
-**Ready to plan your week?**
-
-Tell us your goal, when you can study, and which subjects need more practice.
-
-Button: **Build my study plan**
-
-If the student already has a plan:
-
-**Your next study session**
-
-[Subject and topic] · [Time]
-
-Button: **View my week**
-
-### Today's list
-
-A short time-ordered list of the student's classes, assignments due, and study sessions. Each item links to its own page.
-
-### Coming up
-
-Show the next few assignment deadlines and the student's selected exam date. Avoid adding grades, charts, or extra panels until they help a real user decision.
+The dashboard remains the student's fixed weekly class timetable, with controls to add, edit, and remove classes. It is not the signed-in homepage overview.
 
 ## Study-plan page — separate from the class timetable
 

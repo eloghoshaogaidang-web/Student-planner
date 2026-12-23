@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\StudyPlanSubject;
 use App\Models\User;
 use App\Services\StudyScheduleGenerator;
 use Illuminate\Http\RedirectResponse;
@@ -81,21 +82,63 @@ class StudyPlanController extends Controller
                 'target_result' => ($data['target_result'] ?? '') ?: null,
             ]);
 
-            $user->studySessions()
-                ->whereBetween('session_date', [now()->toDateString(), now()->addDays(6)->toDateString()])
+            $studyPlan->sessions()
+                ->whereDate('session_date', '>=', now()->toDateString())
+                ->whereDate('session_date', '>', $data['exam_date'])
                 ->delete();
 
-            $studyPlan->subjects()->delete();
-            $studyPlan->subjects()->createMany(array_map(
-                fn (array $subject): array => [
-                    'subject' => trim($subject['name']),
-                    'difficulty' => $subject['difficulty'],
-                ],
-                $data['subjects'],
-            ));
+            $existingSubjects = $studyPlan->subjects()->get()->keyBy(
+                fn (StudyPlanSubject $subject): string => mb_strtolower(trim($subject->subject)),
+            );
+            $keptSubjectIds = [];
 
-            $studyPlan->availabilities()->delete();
-            $studyPlan->availabilities()->createMany($data['availability']);
+            foreach ($data['subjects'] as $subjectData) {
+                $subjectName = trim($subjectData['name']);
+                $key = mb_strtolower($subjectName);
+                $subject = $existingSubjects->get($key);
+
+                if ($subject instanceof StudyPlanSubject) {
+                    $subject->update([
+                        'subject' => $subjectName,
+                        'difficulty' => $subjectData['difficulty'],
+                    ]);
+                    $keptSubjectIds[] = $subject->id;
+
+                    continue;
+                }
+
+                $keptSubjectIds[] = $studyPlan->subjects()->create([
+                    'subject' => $subjectName,
+                    'difficulty' => $subjectData['difficulty'],
+                ])->id;
+            }
+
+            $removedSubjectIds = $existingSubjects
+                ->pluck('id')
+                ->reject(fn (int $id): bool => in_array($id, $keptSubjectIds, true));
+
+            if ($removedSubjectIds->isNotEmpty()) {
+                $studyPlan->sessions()
+                    ->whereIn('study_plan_subject_id', $removedSubjectIds)
+                    ->whereDate('session_date', '>=', now()->toDateString())
+                    ->delete();
+                $studyPlan->subjects()->whereIn('id', $removedSubjectIds)->delete();
+            }
+
+            $availabilityDays = [];
+
+            foreach ($data['availability'] as $availabilityData) {
+                $availabilityDays[] = $availabilityData['day_of_week'];
+                $studyPlan->availabilities()->updateOrCreate(
+                    ['day_of_week' => $availabilityData['day_of_week']],
+                    [
+                        'starts_at' => $availabilityData['starts_at'],
+                        'ends_at' => $availabilityData['ends_at'],
+                    ],
+                );
+            }
+
+            $studyPlan->availabilities()->whereNotIn('day_of_week', $availabilityDays)->delete();
         });
 
         return to_route('study-plan.edit');

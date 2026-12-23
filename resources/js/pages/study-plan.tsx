@@ -1,5 +1,13 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { CalendarDays, Clock3, Plus, Sparkles, Trash2 } from 'lucide-react';
+import {
+    CalendarDays,
+    Clock3,
+    Pencil,
+    Plus,
+    Sparkles,
+    Trash2,
+    X,
+} from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
@@ -141,6 +149,9 @@ function ErrorMessage({ message }: { message?: string }) {
 export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
     const [generating, setGenerating] = useState(false);
     const [customSubject, setCustomSubject] = useState('');
+    const [editingSessionId, setEditingSessionId] = useState<number | null>(
+        null,
+    );
     const [activeAvailabilityPreset, setActiveAvailabilityPreset] = useState<
         string | null
     >(null);
@@ -160,6 +171,11 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                 starts_at: timeInputValue(availability.starts_at),
                 ends_at: timeInputValue(availability.ends_at),
             })) ?? [],
+    });
+    const sessionForm = useForm({
+        session_date: '',
+        starts_at: '',
+        ends_at: '',
     });
 
     function addSubject(name: string) {
@@ -249,6 +265,50 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                 onFinish: () => setGenerating(false),
             },
         );
+    }
+
+    function startEditingSession(session: StudySession) {
+        sessionForm.clearErrors();
+        sessionForm.setData({
+            session_date: session.session_date,
+            starts_at: timeInputValue(session.starts_at),
+            ends_at: timeInputValue(session.ends_at),
+        });
+        setEditingSessionId(session.id);
+    }
+
+    function cancelSessionEdit() {
+        sessionForm.reset();
+        sessionForm.clearErrors();
+        setEditingSessionId(null);
+    }
+
+    function saveSessionEdit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (editingSessionId === null) return;
+
+        sessionForm.patch(`/study-sessions/${editingSessionId}`, {
+            preserveScroll: true,
+            onSuccess: () => cancelSessionEdit(),
+        });
+    }
+
+    function deleteSession(session: StudySession) {
+        if (
+            !window.confirm(
+                `Remove the ${session.subject?.subject ?? 'study'} session?`,
+            )
+        ) {
+            return;
+        }
+
+        router.delete(`/study-sessions/${session.id}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (editingSessionId === session.id) cancelSessionEdit();
+            },
+        });
     }
 
     return (
@@ -772,6 +832,11 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                                     refresh these suggestions after changing
                                     your setup or timetable.
                                 </p>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    Move or shorten a session with Edit.
+                                    Refreshing suggestions replaces the current
+                                    week.
+                                </p>
                             </div>
                             <button
                                 type="button"
@@ -807,26 +872,177 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                                 {sessions.map((session) => (
                                     <li
                                         key={session.id}
-                                        className="flex flex-col gap-2 rounded-xl border bg-background p-4 sm:flex-row sm:items-center sm:justify-between"
+                                        className="rounded-xl border bg-background p-4"
                                     >
-                                        <div>
-                                            <p className="font-medium">
-                                                {session.subject?.subject ??
-                                                    'Study session'}
-                                            </p>
-                                            <p className="mt-1 text-sm text-muted-foreground">
-                                                {dateLabel(
-                                                    session.session_date,
-                                                )}
-                                                {' · '}
-                                                {timeLabel(session.starts_at)}
-                                                {' – '}
-                                                {timeLabel(session.ends_at)}
-                                            </p>
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                            <div>
+                                                <p className="font-medium">
+                                                    {session.subject?.subject ??
+                                                        'Study session'}
+                                                </p>
+                                                <p className="mt-1 text-sm text-muted-foreground">
+                                                    {dateLabel(
+                                                        session.session_date,
+                                                    )}
+                                                    {' · '}
+                                                    {timeLabel(
+                                                        session.starts_at,
+                                                    )}
+                                                    {' – '}
+                                                    {timeLabel(session.ends_at)}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        startEditingSession(
+                                                            session,
+                                                        )
+                                                    }
+                                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition hover:bg-muted"
+                                                >
+                                                    <Pencil
+                                                        className="size-3.5"
+                                                        aria-hidden="true"
+                                                    />
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        deleteSession(session)
+                                                    }
+                                                    aria-label={`Remove ${session.subject?.subject ?? 'study'} session`}
+                                                    className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                                                >
+                                                    <Trash2
+                                                        className="size-4"
+                                                        aria-hidden="true"
+                                                    />
+                                                </button>
+                                            </div>
                                         </div>
-                                        <p className="max-w-md text-sm text-muted-foreground sm:text-right">
+                                        <p className="mt-2 text-sm text-muted-foreground">
                                             {session.reason}
                                         </p>
+                                        {editingSessionId === session.id && (
+                                            <form
+                                                onSubmit={saveSessionEdit}
+                                                className="mt-4 grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-3"
+                                            >
+                                                <label className="text-sm font-medium">
+                                                    Date
+                                                    <input
+                                                        type="date"
+                                                        value={
+                                                            sessionForm.data
+                                                                .session_date
+                                                        }
+                                                        onChange={(event) =>
+                                                            sessionForm.setData(
+                                                                'session_date',
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        className={
+                                                            fieldClassName
+                                                        }
+                                                        required
+                                                    />
+                                                    <ErrorMessage
+                                                        message={
+                                                            sessionForm.errors
+                                                                .session_date
+                                                        }
+                                                    />
+                                                </label>
+                                                <label className="text-sm font-medium">
+                                                    Starts
+                                                    <input
+                                                        type="time"
+                                                        value={
+                                                            sessionForm.data
+                                                                .starts_at
+                                                        }
+                                                        onChange={(event) =>
+                                                            sessionForm.setData(
+                                                                'starts_at',
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        className={
+                                                            fieldClassName
+                                                        }
+                                                        required
+                                                    />
+                                                    <ErrorMessage
+                                                        message={
+                                                            sessionForm.errors
+                                                                .starts_at
+                                                        }
+                                                    />
+                                                </label>
+                                                <label className="text-sm font-medium">
+                                                    Ends
+                                                    <input
+                                                        type="time"
+                                                        value={
+                                                            sessionForm.data
+                                                                .ends_at
+                                                        }
+                                                        onChange={(event) =>
+                                                            sessionForm.setData(
+                                                                'ends_at',
+                                                                event.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        className={
+                                                            fieldClassName
+                                                        }
+                                                        required
+                                                    />
+                                                    <ErrorMessage
+                                                        message={
+                                                            sessionForm.errors
+                                                                .ends_at
+                                                        }
+                                                    />
+                                                </label>
+                                                <div className="flex gap-2 sm:col-span-3">
+                                                    <button
+                                                        type="submit"
+                                                        disabled={
+                                                            sessionForm.processing
+                                                        }
+                                                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
+                                                    >
+                                                        {sessionForm.processing
+                                                            ? 'Saving…'
+                                                            : 'Save session'}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={
+                                                            cancelSessionEdit
+                                                        }
+                                                        disabled={
+                                                            sessionForm.processing
+                                                        }
+                                                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium disabled:opacity-60"
+                                                    >
+                                                        <X
+                                                            className="size-3.5"
+                                                            aria-hidden="true"
+                                                        />
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        )}
                                     </li>
                                 ))}
                             </ul>

@@ -33,7 +33,9 @@ the Dockerfile from the GitHub repository.
 4. In Render, create a Blueprint from the GitHub repository and select the
    free plan. Render reads `render.yaml` and asks for `APP_KEY` and `DB_URL`.
 5. Paste the generated key into `APP_KEY` and Neon’s connection string into
-   `DB_URL`. Leave `DB_CONNECTION` as `pgsql`.
+   `DB_URL`. Leave `DB_CONNECTION` as `pgsql`. The Blueprint also sets
+   `APP_TIMEZONE` to `Africa/Lagos` so date-based planner features use Nigerian
+   local time.
 6. Wait for Render to build and start the service. The container runs Laravel
    migrations during startup. Open the generated `onrender.com` URL and create
    a hosted demo account; local accounts and SQLite records are not copied.

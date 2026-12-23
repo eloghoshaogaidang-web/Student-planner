@@ -20,10 +20,21 @@ class HomeController extends Controller
 
         $assignments = $user?->assignments()
             ->whereNull('completed_at')
+            ->whereNotNull('due_date')
             ->whereBetween('due_date', [$today->toDateString(), $throughDate->toDateString()])
             ->with('classSession:id,subject')
             ->orderBy('due_date')
             ->orderBy('id')
+            ->limit(5)
+            ->get(['id', 'class_session_id', 'title', 'due_date']);
+
+        $overdueAssignments = $user?->assignments()
+            ->whereNull('completed_at')
+            ->whereNotNull('due_date')
+            ->whereDate('due_date', '<', $today->toDateString())
+            ->with('classSession:id,subject')
+            ->orderByDesc('due_date')
+            ->orderByDesc('id')
             ->limit(5)
             ->get(['id', 'class_session_id', 'title', 'due_date']);
 
@@ -38,6 +49,7 @@ class HomeController extends Controller
         return Inertia::render('welcome', [
             'today' => $today->toDateString(),
             'upcomingAssignments' => $assignments ?? [],
+            'overdueAssignments' => $overdueAssignments ?? [],
             'upcomingSessions' => $sessions ?? [],
         ]);
     }

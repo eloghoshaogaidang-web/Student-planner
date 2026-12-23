@@ -103,6 +103,54 @@ class StudyPlanTest extends TestCase
         ]);
     }
 
+    public function test_saving_plan_preferences_keeps_sessions_for_subjects_that_remain_selected(): void
+    {
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $user = User::factory()->create();
+        $studyPlan = $user->studyPlan()->create([
+            'exam_type' => 'jamb',
+            'exam_date' => now()->addMonth()->toDateString(),
+        ]);
+        $subject = $studyPlan->subjects()->create([
+            'subject' => 'Mathematics',
+            'difficulty' => 'confident',
+        ]);
+        $studyPlan->availabilities()->create([
+            'day_of_week' => now()->isoWeekday(),
+            'starts_at' => '16:00',
+            'ends_at' => '18:00',
+        ]);
+        $session = $user->studySessions()->create([
+            'study_plan_id' => $studyPlan->id,
+            'study_plan_subject_id' => $subject->id,
+            'session_date' => now()->toDateString(),
+            'starts_at' => '16:00',
+            'ends_at' => '16:45',
+            'reason' => 'You marked this subject as confident.',
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('study-plan.save'), [
+                'exam_type' => 'jamb',
+                'exam_name' => '',
+                'exam_date' => now()->addMonth()->toDateString(),
+                'target_result' => '',
+                'subjects' => [
+                    ['name' => 'Mathematics', 'difficulty' => 'needs_more_work'],
+                ],
+                'availability' => [
+                    ['day_of_week' => now()->isoWeekday(), 'starts_at' => '16:00', 'ends_at' => '18:00'],
+                ],
+            ])
+            ->assertRedirect(route('study-plan.edit'));
+
+        $this->assertDatabaseHas('study_sessions', ['id' => $session->id]);
+        $this->assertDatabaseHas('study_plan_subjects', [
+            'id' => $subject->id,
+            'difficulty' => 'needs_more_work',
+        ]);
+    }
+
     public function test_study_plan_setup_validates_exam_subjects_and_available_times(): void
     {
         $user = User::factory()->create();
