@@ -10,6 +10,8 @@ services:
         value: Study Planner
       - key: APP_ENV
         value: production
+      - key: APP_URL
+        value: https://study-planner-n03b.onrender.com
       - key: APP_DEBUG
         value: "false"
       - key: APP_KEY
