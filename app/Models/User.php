@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -45,6 +46,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function assignments(): HasMany
     {
         return $this->hasMany(Assignment::class);
+    }
+
+    /** @return HasOne<StudyPlan, $this> */
+    public function studyPlan(): HasOne
+    {
+        return $this->hasOne(StudyPlan::class);
+    }
+
+    /** @return HasMany<StudySession, $this> */
+    public function studySessions(): HasMany
+    {
+        return $this->hasMany(StudySession::class);
     }
 
     /**
