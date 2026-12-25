@@ -591,8 +591,8 @@ export default function Assignments({
                                                     }
                                                     className={
                                                         isEditing
-                                                            ? 'flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary transition focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
-                                                            : 'flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
+                                                            ? 'flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary transition focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:size-9'
+                                                            : 'flex size-11 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:size-9'
                                                     }
                                                 >
                                                     <Pencil
@@ -608,7 +608,7 @@ export default function Assignments({
                                                     onClick={() =>
                                                         deleteAssignment(item)
                                                     }
-                                                    className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-destructive/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                                    className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-destructive/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:size-9"
                                                 >
                                                     <Trash2
                                                         className="size-4"

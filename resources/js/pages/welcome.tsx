@@ -8,6 +8,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { MobilePlannerNav } from '@/components/mobile-planner-nav';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -260,7 +261,9 @@ export default function Welcome() {
     return (
         <>
             <Head title="Study Planner" />
-            <div className="min-h-screen bg-background text-foreground">
+            <div
+                className={`min-h-screen bg-background text-foreground ${isSignedIn ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0' : ''}`}
+            >
                 <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur">
                     <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                         <Link
@@ -930,6 +933,7 @@ export default function Welcome() {
                         </div>
                     </div>
                 </footer>
+                {isSignedIn && <MobilePlannerNav />}
             </div>
         </>
     );

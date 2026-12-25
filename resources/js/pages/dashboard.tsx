@@ -346,7 +346,7 @@ export default function Dashboard({ classes }: DashboardProps) {
                                                                         item,
                                                                     )
                                                                 }
-                                                                className="rounded-md p-1 text-muted-foreground transition hover:bg-primary/10 hover:text-primary sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                                                                className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary sm:size-8 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                                                             >
                                                                 <Pencil
                                                                     className="size-3.5"
@@ -370,7 +370,7 @@ export default function Dashboard({ classes }: DashboardProps) {
                                                                             },
                                                                         );
                                                                 }}
-                                                                className="rounded-md p-1 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                                                                className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive sm:size-8 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                                                             >
                                                                 <Trash2
                                                                     className="size-3.5"

@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { ClipboardList, LayoutGrid, Sparkles } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { plannerNavigation } from '@/components/planner-navigation';
 import {
     Sidebar,
     SidebarContent,
@@ -12,26 +12,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Assignments',
-        href: '/assignments',
-        icon: ClipboardList,
-    },
-    {
-        title: 'Study Plan',
-        href: '/study-plan',
-        icon: Sparkles,
-    },
-];
+import { home } from '@/routes';
 
 export function AppSidebar() {
     return (
@@ -40,7 +21,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href={home()} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -49,7 +30,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={plannerNavigation} />
             </SidebarContent>
 
             <SidebarFooter>

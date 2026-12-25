@@ -917,7 +917,7 @@ export default function StudyPlanSetup({ studyPlan, sessions }: Props) {
                                                         deleteSession(session)
                                                     }
                                                     aria-label={`Remove ${session.subject?.subject ?? 'study'} session`}
-                                                    className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                                                    className="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive sm:size-9"
                                                 >
                                                     <Trash2
                                                         className="size-4"

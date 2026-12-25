@@ -2,6 +2,17 @@
 
 @import 'tw-animate-css';
 
+/* Keep native date and time controls within narrow phone layouts. */
+@media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        min-width: 0;
+        max-width: 100%;
+        font-size: 16px;
+    }
+}
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
