@@ -29,6 +29,7 @@ export default function Register({ passwordRules }: Props) {
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>
                                 <Input
+                                    className="h-11 rounded-lg"
                                     id="name"
                                     type="text"
                                     required
@@ -47,6 +48,7 @@ export default function Register({ passwordRules }: Props) {
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
                                 <Input
+                                    className="h-11 rounded-lg"
                                     id="email"
                                     type="email"
                                     required
@@ -61,6 +63,7 @@ export default function Register({ passwordRules }: Props) {
                             <div className="grid gap-2">
                                 <Label htmlFor="password">Password</Label>
                                 <PasswordInput
+                                    className="h-11 rounded-lg"
                                     id="password"
                                     required
                                     tabIndex={3}
@@ -77,6 +80,7 @@ export default function Register({ passwordRules }: Props) {
                                     Confirm password
                                 </Label>
                                 <PasswordInput
+                                    className="h-11 rounded-lg"
                                     id="password_confirmation"
                                     required
                                     tabIndex={4}
@@ -92,7 +96,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full"
+                                className="mt-2 h-11 w-full rounded-lg"
                                 tabIndex={5}
                                 data-test="register-user-button"
                             >
@@ -116,5 +120,5 @@ export default function Register({ passwordRules }: Props) {
 
 Register.layout = {
     title: 'Create an account',
-    description: 'Enter your details below to create your account',
+    description: 'Start building a study plan around your school week.',
 };
